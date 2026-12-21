@@ -1,0 +1,6 @@
+**
+!requirements.txt
+!reconai/
+!reconai/**
+**/__pycache__/
+**/*.pyc
