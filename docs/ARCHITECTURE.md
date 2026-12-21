@@ -1,0 +1,54 @@
+# Architecture
+
+## Local path
+
+```mermaid
+flowchart LR
+  G[Seeded billing or ledger pair] --> A[Source export]
+  G --> B[Target export]
+  A --> C[Typed input contract]
+  B --> C
+  C -->|valid| D[(In-memory DuckDB)]
+  C -->|invalid| E[Input error / hold]
+  D --> F[Group by key]
+  F --> H[Full outer join]
+  H --> I[Counts and bounded evidence]
+  I --> J[Deterministic investigation]
+  J --> K[CLI JSON]
+  J -->|built-in pairs only| L[Local review dashboard]
+```
+
+The two snapshots must represent the same closed window. File equality cannot prove completeness upstream. A second copy of an ID makes attribution ambiguous. Group each side before joining so two copies on each side never generate four fictitious mismatches. Null IDs have no join partner. Compute raw totals independently, including duplicates, and expose null counts. Compare only unambiguous pairs.
+
+## Evolution within one deployable application
+
+```mermaid
+sequenceDiagram
+  participant O as Operator
+  participant A as API
+  participant C as Read-only adapters
+  participant E as Comparison engine
+  participant M as Metadata store
+  participant R as Investigator
+  O->>A: Select approved job and window
+  A->>C: Request bounded snapshots
+  C-->>E: Typed rows and manifests
+  E->>M: Persist checks and redacted evidence
+  R->>M: Read permitted facts
+  R-->>O: Facts, hypotheses and proposed checks
+  O->>O: Decide whether to escalate
+```
+
+```mermaid
+erDiagram
+  JOB ||--o{ RUN : starts
+  RUN ||--|{ INPUT_SNAPSHOT : compares
+  RUN ||--o{ CHECK_RESULT : records
+  CHECK_RESULT ||--o{ SAMPLE : illustrates
+  RUN ||--o| INCIDENT : opens
+  INCIDENT ||--o{ REVIEW : receives
+```
+
+The sequence and ER model are targets. Start with SQLite metadata for a single operator or Postgres for concurrency. Use FastAPI for typed endpoints when jobs persist. Evaluate React and TypeScript when multi-view state warrants a build system. Reuse OpenLineage identifiers for lineage. Profile before adding Spark or queues. See [ADR 0001](decisions/0001-local-engine.md).
+
+Future connectors require read-only grants, allowlisted relations, snapshot manifests, timeouts and bounded results. Treat retrieved logs as untrusted data. An optional model may cite redacted evidence and propose SQL for human review only. No execution tool or write credentials. Gate it on evaluation with injected instructions, unsupported-cause checks and a no-model baseline.
