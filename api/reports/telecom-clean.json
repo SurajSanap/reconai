@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "decision": "pass",
+  "currency": "USD",
+  "tolerance": "0.00",
+  "source": {
+    "sha256": "6337d57952757eb3bbc128eb090ccfb45a204bf90bbaad82e7f36d3ef4fbadd6",
+    "rows": 120,
+    "total": "6649.80",
+    "nulls": {
+      "event_id": 0,
+      "occurred_at": 0,
+      "category": 0,
+      "amount": 0
+    }
+  },
+  "target": {
+    "sha256": "6337d57952757eb3bbc128eb090ccfb45a204bf90bbaad82e7f36d3ef4fbadd6",
+    "rows": 120,
+    "total": "6649.80",
+    "nulls": {
+      "event_id": 0,
+      "occurred_at": 0,
+      "category": 0,
+      "amount": 0
+    }
+  },
+  "delta": "0.00",
+  "checks": {
+    "row_count": true,
+    "total": true,
+    "required": true,
+    "keys": true,
+    "fields": true
+  },
+  "keys": 120,
+  "comparable": 120,
+  "affected_keys": 0,
+  "counts": {},
+  "finding_count": 0,
+  "samples": [],
+  "investigation": {
+    "facts": [
+      "Net change in known amounts (USD): 0.00"
+    ],
+    "hypothesis": null,
+    "next_check": "Confirm the extract windows and review the field mapping before sign-off."
+  }
+}

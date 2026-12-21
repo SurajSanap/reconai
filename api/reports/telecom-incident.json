@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "decision": "hold",
+  "currency": "USD",
+  "tolerance": "0.00",
+  "source": {
+    "sha256": "6337d57952757eb3bbc128eb090ccfb45a204bf90bbaad82e7f36d3ef4fbadd6",
+    "rows": 120,
+    "total": "6649.80",
+    "nulls": {
+      "event_id": 0,
+      "occurred_at": 0,
+      "category": 0,
+      "amount": 0
+    }
+  },
+  "target": {
+    "sha256": "b0a1b3bb6f2be1c1193d86b8a9ac98ffc12ad0065d38633f38bf06fcb425ab0a",
+    "rows": 120,
+    "total": "6649.80",
+    "nulls": {
+      "event_id": 0,
+      "occurred_at": 0,
+      "category": 1,
+      "amount": 0
+    }
+  },
+  "delta": "0.00",
+  "checks": {
+    "row_count": true,
+    "total": true,
+    "required": false,
+    "keys": false,
+    "fields": false
+  },
+  "keys": 120,
+  "comparable": 118,
+  "affected_keys": 7,
+  "counts": {
+    "changed": 5,
+    "duplicate": 1,
+    "missing": 1
+  },
+  "finding_count": 7,
+  "samples": [
+    {
+      "id": "EV-000001",
+      "kind": "missing",
+      "field": "event_id",
+      "source": "1",
+      "target": "0"
+    },
+    {
+      "id": "EV-000002",
+      "kind": "duplicate",
+      "field": "event_id",
+      "source": "1",
+      "target": "2"
+    },
+    {
+      "id": "EV-000003",
+      "kind": "changed",
+      "field": "amount",
+      "source": "16.37",
+      "target": "28.87"
+    },
+    {
+      "id": "EV-000004",
+      "kind": "changed",
+      "field": "amount",
+      "source": "16.37",
+      "target": "3.87"
+    },
+    {
+      "id": "EV-000005",
+      "kind": "changed",
+      "field": "category",
+      "source": "Voice",
+      "target": "Data"
+    },
+    {
+      "id": "EV-000006",
+      "kind": "changed",
+      "field": "occurred_at",
+      "source": "2026-03-01T00:00:05Z",
+      "target": "2026-03-01T01:00:05Z"
+    },
+    {
+      "id": "EV-000007",
+      "kind": "changed",
+      "field": "category",
+      "source": "SMS",
+      "target": null
+    }
+  ],
+  "investigation": {
+    "facts": [
+      "Changed: 5",
+      "Duplicate: 1",
+      "Missing: 1",
+      "Failed check: required",
+      "Failed check: keys",
+      "Failed check: fields",
+      "Net change in known amounts (USD): 0.00"
+    ],
+    "hypothesis": "A replay may have written an event more than once.",
+    "next_check": "Check job attempt IDs and the input manifest for each repeated event before a rerun."
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "decision": "hold",
+  "currency": "USD",
+  "tolerance": "0.00",
+  "source": {
+    "sha256": "a619275e7a24eb656dc8678755e0af0f44cd8cb23026e5e35eda9767ad4d4b4c",
+    "rows": 120,
+    "total": "0.00",
+    "nulls": {
+      "event_id": 0,
+      "occurred_at": 0,
+      "category": 0,
+      "amount": 0
+    }
+  },
+  "target": {
+    "sha256": "a155787a83da5a777c3631b64b85a2c4cde48ba7db1dcf867fb1475dd28ff4e8",
+    "rows": 120,
+    "total": "-14.99",
+    "nulls": {
+      "event_id": 0,
+      "occurred_at": 0,
+      "category": 0,
+      "amount": 1
+    }
+  },
+  "delta": "-14.99",
+  "checks": {
+    "row_count": true,
+    "total": false,
+    "required": false,
+    "keys": false,
+    "fields": false
+  },
+  "keys": 121,
+  "comparable": 119,
+  "affected_keys": 4,
+  "counts": {
+    "changed": 2,
+    "extra": 1,
+    "missing": 1
+  },
+  "finding_count": 4,
+  "samples": [
+    {
+      "id": "TX-000001",
+      "kind": "missing",
+      "field": "event_id",
+      "source": "1",
+      "target": "0"
+    },
+    {
+      "id": "TX-000002",
+      "kind": "changed",
+      "field": "amount",
+      "source": "15.00",
+      "target": null
+    },
+    {
+      "id": "TX-000003",
+      "kind": "changed",
+      "field": "amount",
+      "source": "16.37",
+      "target": "16.38"
+    },
+    {
+      "id": "TX-999999",
+      "kind": "extra",
+      "field": "event_id",
+      "source": "0",
+      "target": "1"
+    }
+  ],
+  "investigation": {
+    "facts": [
+      "Changed: 2",
+      "Extra: 1",
+      "Missing: 1",
+      "Failed check: total",
+      "Failed check: required",
+      "Failed check: keys",
+      "Failed check: fields",
+      "Net change in known amounts (USD): -14.99"
+    ],
+    "hypothesis": "The extracts may cover different cutoffs.",
+    "next_check": "Compare the two closing watermarks and the list of late events."
+  }
+}
