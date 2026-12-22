@@ -22,3 +22,7 @@ The migration lead needs to approve or hold a batch before invoices go out. Fina
 No real subscriber data, credentials, direct production remediation, arbitrary public queries or network requirement at runtime. Original amounts are single-currency USD. A cent of drift can be accepted per row only if the finance owner specifies it. Aggregate drift gets its own check. A failed check holds the batch. An input error blocks approval too.
 
 Before a pilot, ask who certifies snapshot alignment, how to handle rerates and late arrivals, which timestamp precision is authoritative, which fields may be shown, and which tolerances require escalation. Validate these assumptions with a real owner. Success measures and denominators live in the case study.
+
+## 1.0 outcome
+
+The local release covers P0 and the single-operator portion of P1. It adds operator-approved JSON feeds, incremental exact-pair screening, optional local classification, persistent history and incident review. See [evidence](PROGRESS.md). The product hypothesis remains unverified with real operators. Direct Snowflake and Databricks connections, Spark-sized workloads, shared identities and production deployment depend on evidence from a pilot.

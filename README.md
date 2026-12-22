@@ -2,37 +2,43 @@
 
 **120 rows. USD 6,649.80 on both sides. Seven event IDs need review.**
 
-ReconAI compares two closed exports and explains whether to hold a batch for review. The first exercise is a fictional telecom migration where a duplicated charge replaces another of the same value. Python validates the snapshots, DuckDB checks individual keys and exact amounts, and a deterministic investigation separates observations from possible causes.
+ReconAI is a single-operator workspace for rehearsing data migrations. Compare closed snapshots, explain a hold down to individual keys, follow the evidence back to each input and track an incident through review.
 
-**[Try the synthetic demo](https://surajsanap.github.io/reconai/)** · [Five-minute walkthrough](docs/SETUP.md) · [Mobile screenshot](docs/review-390.png) · [CI](https://github.com/SurajSanap/reconai/actions/workflows/checks.yml)
+**[Open the public demo](https://surajsanap.github.io/reconai/)** · [Run locally](docs/SETUP.md) · [Case study](docs/case-study/README.md) · [CI](https://github.com/SurajSanap/reconai/actions/workflows/checks.yml)
 
-![Billing review showing equal counts and totals, seven discrepancies, five validation checks and a possible explanation](docs/review-1360.png)
+![ReconAI overview with four synthetic comparisons, a trend chart and two incidents](docs/release/overview-1360.png)
 
-## Run it
+## Start in five minutes
 
-From the repository root with Python 3.12 in a virtual environment, run the following commands.
+Use Python 3.12 in a virtual environment. From the repository root, run the following commands.
 
 ```sh
 python -m pip install -r requirements.txt
-python -m reconai demo
+python -m reconai workspace
 ```
 
-Open [localhost](http://127.0.0.1:8765) or use [Docker Compose](docs/DEPLOYMENT.md). Select **Duplicate** to find the replay candidate. Then switch to the clean control and export the report. No accounts or API keys are needed.
+Open [the local workspace](http://127.0.0.1:8766). Run **billing-close**, then open **Investigation**. A repeated charge replaced an equally priced event. Two amount errors also cancel out. The batch totals hide all three problems. Review the affected keys, inspect **Lineage**, and replay the run. Compare **billing-control** to see a clean decision.
 
-For a batch job, run `python -m reconai compare examples/telecom/source.csv examples/telecom/target.csv`. Expect exit **1** on the supplied incident, **0** for a pass, and **2** for invalid input. Inspect the JSON before making a business decision.
+Alternatively use `docker compose up --build --wait`. The [public site](https://surajsanap.github.io/reconai/) contains four precomputed synthetic reports. Job execution, source controls, incident updates and settings are available locally.
 
-## Current scope
+## What ships in v1.0
 
-- Deterministic telecom and ledger examples, CSV and text-column Parquet, fixed four-field contract.
-- Missing, extra, duplicate and null key checks, field changes, aggregate and per-row tolerances, explicit UTC offsets, input fingerprints and bounded samples.
-- Local read-only viewer and a public static copy of four synthetic reports. No external connections, uploads, automated repairs or LLM calls.
+| Capability | Implementation |
+| --- | --- |
+| Inputs | CSV, text-column Parquet, read-only DuckDB and optional PostgreSQL, approved JSON feeds |
+| Rules | Versioned jobs, ordered keys, null and schema validation, offset timestamps, independent USD tolerances and closure checks |
+| Comparison | DuckDB full joins and exact decimals, optional hash screening or incremental rechecks with equality verification |
+| Operations | FastAPI, SQLite history, replay, filters, lineage, incident states, health, audit log and JSON export |
+| Investigation | Deterministic rules, offline classifier, volume anomaly flags, constrained optional Ollama selection, evidence references and human-reviewed SQL |
+| Training | Synthetic usage pipeline, finance and telecom incidents, holdout tests, reproducible benchmarks and FDE exercises |
 
-Experimental. Use trusted synthetic snapshots of the same closed window, up to 50,000 rows and 8 MiB each. The operator is responsible for confirming matching cutoffs and USD currency. Live warehouse adapters, persistent history, incremental reconciliation and model evaluation are planned.
+For schedulers, run `python -m reconai run examples/job.json`. Exit **0** means pass, **1** means hold, and **2** means the comparison could not complete. Block approval for any failure. The incident intentionally exits 1.
 
-## Documentation
+**Operating boundary.** This release uses trusted synthetic snapshots, one USD window and a four-column event model. Each input is capped at 50,000 rows and 8 MiB. Keep the workspace on loopback. No production credentials, automatic remediation or public database access. See [security](SECURITY.md) and the [release evidence](docs/PROGRESS.md) before evaluating it.
 
-[CLI and HTTP contract](docs/API.md) · [Testing and benchmark](docs/TESTING.md) · [Learning journal](docs/learning/01-billing.md) · [Progress](docs/PROGRESS.md) · [Next steps](docs/NEXT_STEPS.md)
+## Explore
 
-[Product plan](docs/PRODUCT_PLAN.md) · [Prior art](docs/RESEARCH.md) · [Architecture](docs/ARCHITECTURE.md) · [Case study](docs/case-study/README.md) · [Roadmap](docs/ROADMAP.md)
-
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE) · [Working name and prior uses](docs/RESEARCH.md#name-check)
+- [Walkthrough](docs/SETUP.md) · [Connectors](docs/CONNECTORS.md) · [CLI and API](docs/API.md) · [Deployment and recovery](docs/DEPLOYMENT.md)
+- [Architecture](docs/ARCHITECTURE.md) · [Technical decisions](docs/decisions/0002-workspace.md) · [Evaluation](docs/TESTING.md) · [Mobile screenshot](docs/release/overview-390.png)
+- [Discovery](docs/RESEARCH.md) · [Product plan](docs/PRODUCT_PLAN.md) · [Roadmap](docs/ROADMAP.md) · [Learning journal](docs/learning/02-workspace.md) · [Interview guide](docs/learning/03-interview.md)
+- [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [Name and prior uses](docs/RESEARCH.md#name-check) · [Changelog](CHANGELOG.md)

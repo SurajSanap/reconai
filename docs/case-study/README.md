@@ -36,3 +36,7 @@ Proposed targets, with no observed customer results. Freeze fixture version, rul
 ## Handover plan
 
 After UAT, shadow the existing checklist for two billing cycles. Keep the old process as fallback. Billing owns release, engineering owns retries, and support records the run ID, rule version, redacted counts and reviewer. Monitor late inputs, false holds, run duration and volume by day. Roll back to manual review on a missing report or engine error. No customer deployment, feedback or acceptance has occurred.
+
+## Rehearsal results
+
+See [simulated acceptance and handover](UAT.md) and [the evaluation report](../TESTING.md). Treat the timing and detection figures as measurements of fixed synthetic batches. Human investigation time and expert accuracy remain open.

@@ -28,3 +28,16 @@ This is one development machine and one distribution. Report cold-start, memory,
 - Compare a source file to itself. Expect pass if the source meets the contract.
 - Set the example limit to one and confirm all seven findings still count.
 - Try a one-cent threshold on the finance incident. The one-cent change is tolerated. Missing data still prevents approval.
+
+## Release verification · 1.0
+
+Run from a clean checkout in a fresh venv. The CI workflow provisions an ephemeral PostgreSQL service. Outside CI the PostgreSQL test skips unless RECONAI_TEST_PG is configured for the isolated fixture in tests/postgres.sql. No external database is needed for other tests. The workspace browser suite covers incident transitions with delayed responses, configuration, sources, filtered history, lineage, health, settings and the public read-only build.
+
+| Command | What it verifies | Recorded evidence |
+| --- | --- | --- |
+| python -m tools.evaluate | Compares (ID, kind, field) tuples to an independent manifest and checks all reported references | [11/11 findings, 0 false flags on 240 clean keys](release/evaluation.json) |
+| python -m tools.benchmark | One warmup and 20 measured comparisons of 10k records per side | [Median 0.197 s and nearest-rank p95 0.211 s](release/benchmark.json) |
+| python -m tools.scale | 50k rows per side with and without a single heavily repeated target key | [Full and incremental summaries and samples agreed](release/scale.json) |
+| python -m pytest -q tests/test_investigation.py | Prompt boundary, mock model, anomaly holdout and rated usage pipeline | A mock tests the adapter. No live model benchmark is claimed. |
+
+The original trial above records the prototype. The release trial was performed separately. Scale tests use tracemalloc and report Python allocations only. DuckDB native memory is excluded. The full and repeat timings cover different boundaries, so do not infer a speedup. The classifier and deterministic baseline both selected six of six expected playbooks. All 27 structured references per method matched the source report. This measures reference consistency, not expert-judged root cause accuracy. These synthetic examples do not establish effectiveness on external data.

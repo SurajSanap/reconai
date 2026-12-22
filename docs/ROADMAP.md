@@ -15,3 +15,7 @@ See [progress](PROGRESS.md) for evidence. The presence of a file alone does not 
 | 8 · Deployment | Fresh Compose start, health and recovery smoke tests, simulated UAT, handover, safe hosting decision and rollback drill. |
 | 9 · Release | Verify walkthrough, screenshots, API docs, interview notes, release checks, changelog and evidence for every claim. |
 | 10 · Community | External contributor can follow setup, submit an example connector, run compatibility tests and follow triage guidance. |
+
+## 1.0 gate review
+
+See the [verification ledger](PROGRESS.md). Local release criteria are scoped to the synthetic single-operator exercise. A model integration test using a fake transport cannot establish live model quality. The contributor exercise has been tested locally. Independent adoption, customer acceptance, production operations and any live model claim require separate evidence.

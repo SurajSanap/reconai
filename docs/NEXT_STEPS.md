@@ -1,12 +1,11 @@
-# Resume here
+# Next session
 
-Read [progress](PROGRESS.md), inspect git status and run the [test suite](TESTING.md). Preserve the existing scheduler statuses and synthetic-only public boundary.
+Read [progress](PROGRESS.md), [architecture](ARCHITECTURE.md), [ADRs](decisions/0002-workspace.md) and git status. Follow [setup](SETUP.md). Keep operator state out of the public build. Use [the release checklist](release/README.md) for patch releases.
 
-## Next milestone · a reusable comparison contract
+## Evidence needed before broadening the release
 
-1. Define a versioned JSON job with an ordered key, comparable columns, requiredness, explicit currency, closed interval and independent row and aggregate tolerances. Reject unknown fields and invalid windows. No arbitrary SQL, expressions, credentials or external paths in public requests.
-2. Add an independent fixture manifest listing expected discrepancies by rule, key and field. Include late-arrival, duplicate-on-both-sides, negative amount, offset and missing-batch tests. Score detection and false positives against the manifest. Keep a holdout for later investigation evaluations.
-3. Validate source and target watermarks. Demonstrate that an incremental run with a replayed boundary produces the same materialized findings as a full run. Use hashes only to screen work and verify candidate differences with exact values.
-4. Profile memory and skew. Decide when to move from in-memory rows to staged partitions. Record the threshold and trade-offs in an ADR before adding Spark.
-
-After those checks, implement read-only live adapters and durable metadata, then add job configuration and incident history. Validate isolation, role boundaries and data minimization before external integration. Revisit naming before a package release. Refresh the static site separately when its content changes.
+1. Run a paired exercise with actual consenting operators and unseen synthetic incidents. Measure investigation time, unsupported explanations and independent contribution setup. Do not present simulated feedback as customer research.
+2. Evaluate an already available local model against the same holdout and abstention cases. No paid services or sensitive data. Preserve rules as a baseline. The six current examples do not demonstrate an advantage for the classifier.
+3. Before any shared pilot, design identity, authorization, encrypted state, backup retention, idempotent job submission and isolated workers. Confirm approved manifests and currency assumptions. Do not expose the local process publicly.
+4. Assess partition manifests and global duplicate handling before raising current bounds. Consider Spark and optional native warehouse adapters only with approved test environments, reproducible measurements and least-privilege roles. Keep the current deployment functional without them.
+5. Review naming prior to package or trademark distribution. No name exclusivity has been established.

@@ -1,18 +1,27 @@
-# Progress · 21 December 2026
+# Verification ledger · 22 December 2026
 
-[Milestone](https://github.com/SurajSanap/reconai/milestone/1) · [Issue](https://github.com/SurajSanap/reconai/issues/1) · [Implementation PR](https://github.com/SurajSanap/reconai/pull/2) · [Public review](https://surajsanap.github.io/reconai/)
+[Milestone 2](https://github.com/SurajSanap/reconai/milestone/2) · [Issue 3](https://github.com/SurajSanap/reconai/issues/3) · [PR 4](https://github.com/SurajSanap/reconai/pull/4) · [Linux verification](https://github.com/SurajSanap/reconai/actions/runs/50963399768) · [Public demo](https://surajsanap.github.io/reconai/)
 
-| Gate | Evidence and remaining work |
+## Scope
+
+ReconAI 1.0 is a local, single-operator release for synthetic migration exercises. It includes a separate static public demonstration. No claims of production readiness, actual customer interviews, live model accuracy or independent adoption.
+
+| Phase | Verified outcome |
 | --- | --- |
-| Phase 0 passed for desk research | [Source comparison](RESEARCH.md), [hypothesis and priorities](PRODUCT_PLAN.md), [fictional workshop](case-study/README.md), [architecture](ARCHITECTURE.md) and ADR. Actual interviews remain future validation. |
-| Phase 1 foundation verified | Independent public Git repository, MIT, community files, pinned direct dependencies, automated tests and [successful Linux CI](https://github.com/SurajSanap/reconai/actions/runs/50868619345). |
-| Phase 2 pilot inputs verified | Both domains and control states round-trip through CSV and Parquet with repeatable bytes in the tested environment. Malformed inputs fail closed. |
-| Phase 3 in progress | Fixed contract covers counts, amounts, keys, nulls, timestamps and fields. No general rule definitions, incremental windows, row-hash screening or schema mapping. |
-| Later phases partially explored | Read-only HTTP snapshots, mobile and desktop review, deterministic investigation, [benchmark](TESTING.md), Compose smoke and [static site](https://github.com/SurajSanap/reconai/actions/runs/50868698033). No production deployment, customer acceptance, model accuracy or formal release. |
+| 0 | [Market study](RESEARCH.md), named alternatives, prior uses, fictional customer, acceptance measures and [product plan](PRODUCT_PLAN.md). |
+| 1 | Independent public repo, MIT, templates, security, dependency files and Linux CI. [First milestone](https://github.com/SurajSanap/reconai/milestone/1) delivered the original file viewer. |
+| 2 | Deterministic finance and telecom controls and failures, CSV and Parquet reproduction, SQL rating pipeline with retry injection. |
+| 3 | Versioned rules, closure and schema checks, exact decimals, optional hash and incremental modes. Late changes, duplicate IDs, deliberate fingerprint collisions and [50k boundary tests](release/scale.json). |
+| 4 | Versioned FastAPI, SQLite history and review states. Real local files, DuckDB, controlled loopback JSON fixture and a PostgreSQL integration role in CI. |
+| 5 | Chrome exercised the workspace at 1360 and 390 px, including settings, source activation, run configuration, filters, review, replay, lineage, exports and audit. The static preview also ran at both sizes. |
+| 6 | Rules and local Naive Bayes selector, anomaly tests, evidence checks and [six synthetic holdouts](release/evaluation.json). Ollama protocol tested with mock responses only. |
+| 7 | Host and origin restrictions, write rate, capacity boundaries, health, audit, timing, dependency audit, secret scan and [threat notes](../SECURITY.md). |
+| 8 | Linux Compose health and recovery smoke passed with PostgreSQL integration in the same workflow. [Acceptance](case-study/UAT.md) is a simulation. Docker is unavailable on the Windows workstation. |
+| 9 | Clean installation of direct runtime requirements from a source archive, command walkthrough, [release checklist](release/README.md), screenshots and interview notes. |
+| 10 | Runnable adapter compatibility exercise and triage guidance. No external contributor has independently validated the process. |
 
-## Evidence
+## Run log
 
-- Windows Python 3.12.2, DuckDB 2.0.1. 38 non-browser tests passed and one Playwright test passed at two widths. Ruff, pip check, dependency audit and tracked-file secret scan passed. Linux Actions also verified the Compose health check and report. Docker was unavailable on the local workstation.
-- CLI returned 1 for the telecom incident and 0 for a clean finance comparison. Synthetic telecom had equal USD 6,649.80 totals with seven affected IDs. Finance had four affected IDs and an incomplete target total.
-- The static build was exercised in local Chrome. Published HTML, CSS, JS and all four JSON reports returned HTTP 200. Both clean reports passed. Both incidents were held.
-- [Learning notes](learning/01-billing.md) and [next steps](NEXT_STEPS.md) preserve the reasoning and remaining risks. ReconAI is a working name with known prior uses.
+Windows Python 3.12.2 passed 70 tests with the PostgreSQL test skipped locally. The Linux job ran with PostgreSQL 17 and the browser suite. During review the Linux browser job detected a dropped replay click during a pending status update. Actions now disable until commit and the regression test adds response latency. Ruff, pip check, dependency audit and the source secret scan passed. The generated public JSON triggered entropy warnings on SHA-256 fields. All eight input digests were independently regenerated from the fixture bytes and matched.
+
+A clean install reproduced the seven-key hold with exit 1 and the clean rating pipeline with exit 0. [Reproduction and measurement limits](TESTING.md) distinguish the original and release observations. The [learning journal](learning/02-workspace.md) captures design decisions and exercises. Read [next steps](NEXT_STEPS.md) before extending scope.

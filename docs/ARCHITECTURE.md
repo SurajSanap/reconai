@@ -52,3 +52,26 @@ erDiagram
 The sequence and ER model are targets. Start with SQLite metadata for a single operator or Postgres for concurrency. Use FastAPI for typed endpoints when jobs persist. Evaluate React and TypeScript when multi-view state warrants a build system. Reuse OpenLineage identifiers for lineage. Profile before adding Spark or queues. See [ADR 0001](decisions/0001-local-engine.md).
 
 Future connectors require read-only grants, allowlisted relations, snapshot manifests, timeouts and bounded results. Treat retrieved logs as untrusted data. An optional model may cite redacted evidence and propose SQL for human review only. No execution tool or write credentials. Gate it on evaluation with injected instructions, unsupported-cause checks and a no-model baseline.
+
+## Implemented workspace path · v1.0
+
+```mermaid
+flowchart TD
+  CLI[CLI run] --> Store[Run service]
+  UI[Local browser] --> API[FastAPI on loopback]
+  API --> Store
+  Store --> Catalog[Operator registry and closure checks]
+  Catalog --> Files[CSV / Parquet]
+  Catalog --> DB[DuckDB / PostgreSQL]
+  Catalog --> Rest[Approved REST feed]
+  Files --> Rules[Normalize and validate]
+  DB --> Rules
+  Rest --> Rules
+  Rules --> Join[Exact screening and SQL reconciliation]
+  Join --> Triage[Rules / classifier / optional local label]
+  Triage --> Ledger[(SQLite report and checkpoint)]
+  Ledger --> API
+  Build[Separate synthetic build] --> Static[Read-only GitHub Pages]
+```
+
+The service runs in one Uvicorn process. Jobs contain versioned JSON and optional checkpoints. Runs persist the executed specification, decision, evidence JSON and lifecycle. Settings stores disabled aliases and preferences. Audit records state changes. SQLite commits each run together with its checkpoint and activity record. Incident state is a column on a run. The earlier ER diagram describes a possible normalized schema. See [ADR 0002](decisions/0002-workspace.md).

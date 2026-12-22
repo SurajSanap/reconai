@@ -1,30 +1,39 @@
 # Local setup and walkthrough
 
-Use 64-bit Python 3.12 in a new environment. Install from the repository root. Internet is needed to install dependencies. Subsequent comparisons and the local demo work offline.
+Use Python 3.12 in a dedicated environment. Installation requires network access. The synthetic workspace runs offline after setup.
 
 ```powershell
 git clone https://github.com/SurajSanap/reconai.git
 cd reconai
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m reconai demo
+.\.venv\Scripts\python.exe -m reconai workspace
 ```
 
-On Linux or macOS use `python3.12 -m venv .venv` and replace the Windows interpreter path with `.venv/bin/python`. For the remaining examples use the environment's Python. Stop the demo with Ctrl+C. Use `--port 8766` if 8765 is busy.
+On Linux or macOS use `python3.12 -m venv .venv` and replace the Windows interpreter with `.venv/bin/python`. In all examples below use the virtual environment's Python. Stop with Ctrl+C. If needed supply `--port 8767`.
 
-1. Open [the local viewer](http://127.0.0.1:8765). The initial telecom incident has 120 rows on each side and equal USD 6,649.80 totals. The key and field checks hold it.
-2. Select **Duplicate**. EV-000002 appears twice on the target. Switch to **Missing** to find the displaced ID. Compare the offsetting USD 12.50 errors in **Changed**.
-3. Export the JSON and inspect the file fingerprints and examples. The replay explanation is a hypothesis. The viewer cannot see job logs.
-4. Select the clean control and verify all checks pass. Switch to finance and explain why the target sum is incomplete.
+## Review one billing close
 
-## Try a scheduler run
+1. Open [the workspace](http://127.0.0.1:8766). Select billing-close and **Run comparison**. Both sides total USD 6,649.80. Inspect seven affected IDs. Filter duplicate and find EV-000002.
+2. Check **Lineage** for the approved interval, key, watermarks and input fingerprints. **Investigation** separates observations and a possible replay. Query text is illustrative. No SQL is executed from the viewer.
+3. Start a review, resolve it and confirm the hold remains. Replay checks the saved contract against the current inputs. The new report records whether their fingerprints still match. Export JSON.
+4. Run billing-control. Inspect its pass under History and the earlier incident under Incidents. Review the audit trail in System health.
+5. In Jobs, select ledger-close via Configure, enter a new name and set row tolerance to 0.01. Save and run. The one-cent discrepancy is accepted. A null amount and mismatched IDs still block release.
+6. In Sources disable postings and run the job again. Verify a blocked execution. Re-enable postings. In Settings select rules and run again to compare the investigation methods.
+
+State persists in runs/review.sqlite. Use `--state runs/another` for a separate exercise. Both **run** and **workspace** accept the same folder and optional `--catalog examples/catalog.json`. Only use trusted synthetic inputs.
+
+## Scheduler and pipeline exercises
 
 ```sh
-python -m reconai compare examples/telecom/source.csv examples/telecom/target.csv --limit 3
+python -m reconai run examples/job.json
+python -m reconai run examples/job.json
 python -m reconai generate out/control --clean --format parquet
 python -m reconai compare out/control/source.parquet out/control/target.parquet
-python -m reconai generate out/ledger --domain finance --size 500
-python -m reconai compare out/ledger/source.csv out/ledger/target.csv --tolerance 0.01
+python -m tools.billing_pipeline out/retry
+python -m reconai workspace --catalog out/retry/catalog.json --state out/retry/state
 ```
 
-Expected exit statuses in order are 1, 0, 0, 0, 1. Each output directory must be new to avoid overwrites. Use `$LASTEXITCODE` in PowerShell or `$?` in a POSIX shell immediately after each command. Input errors return 2. See the [contract](API.md).
+The first two comparisons intentionally exit 1. A fresh first run screens zero keys. The repeat verifies 113 exact pairs outside the SQL join. The clean Parquet pair passes. The pipeline rates 60 calls and texts, introduces a retry in a disposable staging database, exports an extra posting and exits 1. Inspect daily-billing in History. Run `python -m tools.billing_pipeline out/clean --clean` to remove the fault in a new folder. Generated directories must be new.
+
+Check `$LASTEXITCODE` in PowerShell or `$?` on a POSIX shell. Preserve input files and block release on any error. For the original fixed four-scenario viewer run `python -m reconai demo` on port 8765.
