@@ -3,11 +3,11 @@ CREATE TEMP VIEW pairs AS
 WITH a AS (
   SELECT event_id, count(*) AS n, min(amount)::DECIMAL(18,2) AS amount,
          min(category) AS category, min(occurred_at) AS occurred_at
-  FROM src WHERE event_id IS NOT NULL GROUP BY event_id
+  FROM src ANTI JOIN verified USING (event_id) WHERE event_id IS NOT NULL GROUP BY event_id
 ), b AS (
   SELECT event_id, count(*) AS n, min(amount)::DECIMAL(18,2) AS amount,
          min(category) AS category, min(occurred_at) AS occurred_at
-  FROM tgt WHERE event_id IS NOT NULL GROUP BY event_id
+  FROM tgt ANTI JOIN verified USING (event_id) WHERE event_id IS NOT NULL GROUP BY event_id
 )
 SELECT event_id, coalesce(a.n,0) AS left_n, coalesce(b.n,0) AS right_n,
        a.amount AS old_amount, b.amount AS new_amount,
@@ -27,7 +27,7 @@ FROM pairs, LATERAL (
           THEN 'required'
           WHEN left_n=1 AND right_n=1 AND
        ((old_amount IS NULL) <> (new_amount IS NULL)
-        OR abs(old_amount-new_amount) > (SELECT tolerance FROM rules)) THEN 'changed' END,
+        OR abs(old_amount::DECIMAL(20,2)-new_amount::DECIMAL(20,2)) > (SELECT tolerance FROM rules)) THEN 'changed' END,
      'amount', old_amount::VARCHAR, new_amount::VARCHAR),
     (CASE WHEN left_n=1 AND right_n=1 AND old_category IS NULL AND new_category IS NULL
           THEN 'required'
@@ -38,4 +38,8 @@ FROM pairs, LATERAL (
           WHEN left_n=1 AND right_n=1 AND old_time IS DISTINCT FROM new_time
           THEN 'changed' END, 'occurred_at',old_time,new_time)
 ) diff(kind, field, before_value, after_value)
-WHERE diff.kind IS NOT NULL;
+WHERE diff.kind IS NOT NULL AND (
+  diff.field='event_id' OR
+  (diff.kind='required' AND diff.field IN (SELECT name FROM required_fields)) OR
+  (diff.kind='changed' AND diff.field IN (SELECT name FROM compared_fields))
+);

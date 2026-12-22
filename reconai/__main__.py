@@ -34,6 +34,14 @@ def main(argv=None):
     serve.add_argument(
         "--container", action="store_true", help="listen on all container interfaces"
     )
+    workspace = commands.add_parser("workspace", help="run the local operator application")
+    workspace.add_argument("--port", type=int, default=8766)
+    workspace.add_argument("--container", action="store_true")
+    batch = commands.add_parser("run", help="save and execute a JSON job")
+    batch.add_argument("job", type=Path)
+    for command in (workspace, batch):
+        command.add_argument("--catalog", type=Path)
+        command.add_argument("--state", type=Path, default=Path("runs"))
     args = cli.parse_args(argv)
     try:
         if args.command == "generate":
@@ -42,6 +50,33 @@ def main(argv=None):
             report = compare(load(args.source), load(args.target), args.tolerance, args.limit)
             print(json.dumps(report, indent=2))
             return 0 if report["decision"] == "pass" else 1
+        elif args.command in ("workspace", "run"):
+            from .connectors import catalog
+            from .contracts import Job
+            from .store import Store
+
+            store = Store(args.state, catalog(args.catalog))
+            if args.command == "run":
+                job = Job.model_validate_json(args.job.read_bytes())
+                store.put(job)
+                result = store.execute(job.name)
+                print(json.dumps(result, indent=2))
+                return {"pass": 0, "hold": 1, "error": 2}[result["decision"]]
+            import uvicorn
+
+            from .api import application
+
+            if not 1 <= args.port <= 65535:
+                raise ValueError("invalid port")
+            uvicorn.run(
+                application(store),
+                host="0.0.0.0" if args.container else "127.0.0.1",
+                port=args.port,
+                limit_concurrency=32,
+                timeout_keep_alive=5,
+                access_log=False,
+                proxy_headers=False,
+            )
         else:
             from .demo import server
 

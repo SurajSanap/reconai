@@ -1,0 +1,7 @@
+{
+  "file-source": {"kind":"csv","location":"examples/telecom/source.csv"},
+  "file-target": {"kind":"csv","location":"examples/telecom/target.csv"},
+  "warehouse": {"kind":"duckdb","location":"out/demo.duckdb","table":"events","enabled":false},
+  "ledger-db": {"kind":"postgres","location":"RECONAI_PG_DSN","table":"postings","enabled":false},
+  "daily-feed": {"kind":"rest","location":"RECONAI_FEED_URL","enabled":false}
+}

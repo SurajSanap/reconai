@@ -9,6 +9,8 @@ __pycache__/
 *.key
 *.duckdb*
 *.db
+*.db-*
+*.sqlite*
 data/
 runs/
 out/

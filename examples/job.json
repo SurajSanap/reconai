@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "name": "billing-close",
+  "source": "rated-events",
+  "target": "billing-ledger",
+  "currency": "USD",
+  "window": {"start":"2026-03-01T00:00:00Z","end":"2026-03-02T00:00:00Z"},
+  "rules": {
+    "key":["event_id"], "compare":["occurred_at","category","amount"],
+    "required":["event_id","occurred_at","category","amount"],
+    "row_tolerance":"0.00","total_tolerance":"0.00","mode":"incremental","limit":25
+  }
+}

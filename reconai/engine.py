@@ -3,6 +3,7 @@
 from decimal import Decimal
 from pathlib import Path
 
+from .contracts import Rules, keyed, screen
 from .inputs import COLUMNS, Snapshot, database, money, stage
 
 SQL = Path(__file__).with_name("compare.sql").read_text(encoding="utf-8")
@@ -50,14 +51,31 @@ def investigate(counts, delta, checks):
 
 
 def compare(source: Snapshot, target: Snapshot, tolerance="0.00", limit=25):
-    threshold = money(tolerance)
-    if threshold < 0 or not 1 <= limit <= 100:
-        raise ValueError("expected nonnegative tolerance and 1 to 100 samples")
+    rules = Rules(row_tolerance=tolerance, total_tolerance=tolerance, limit=limit, mode="exact")
+    return reconcile(source, target, rules)[0]
+
+
+def reconcile(source, target, rules, previous=None):
+    source, target = keyed(source, rules), keyed(target, rules)
+    verified, checkpoint = screen(source, target, rules.mode, previous or {})
+    threshold = money(rules.row_tolerance)
+    limit = rules.limit
     with database() as db:
         stage(db, source, "src")
         stage(db, target, "tgt")
         a, b = profile(db, "src", source), profile(db, "tgt", target)
         db.execute("CREATE TEMP TABLE rules AS SELECT ?::DECIMAL(18,2) AS tolerance", [threshold])
+        db.execute(
+            "CREATE TEMP TABLE verified AS SELECT unnest(?::VARCHAR[]) AS event_id", [verified]
+        )
+        db.execute(
+            "CREATE TEMP TABLE required_fields AS SELECT unnest(?::VARCHAR[]) AS name",
+            [rules.required],
+        )
+        db.execute(
+            "CREATE TEMP TABLE compared_fields AS SELECT unnest(?::VARCHAR[]) AS name",
+            [rules.compare],
+        )
         db.execute(SQL)
         db.execute(
             """
@@ -86,9 +104,9 @@ def compare(source: Snapshot, target: Snapshot, tolerance="0.00", limit=25):
     checks = {
         "row_count": a["rows"] == b["rows"],
         "total": delta is not None
-        and abs(Decimal(delta)) <= threshold
+        and abs(Decimal(delta)) <= money(rules.total_tolerance)
         and not (a["nulls"]["amount"] or b["nulls"]["amount"]),
-        "required": not any(a["nulls"].values()) and not any(b["nulls"].values()),
+        "required": not any(profile["nulls"][col] for profile in (a, b) for col in rules.required),
         "keys": keys == comparable and not counts.get("null_key"),
         "fields": not counts.get("changed"),
     }
@@ -101,8 +119,10 @@ def compare(source: Snapshot, target: Snapshot, tolerance="0.00", limit=25):
         "target": b,
         "delta": delta,
         "checks": checks,
-        "keys": keys,
-        "comparable": comparable,
+        "rules": rules.model_dump(),
+        "screened": len(verified),
+        "keys": keys + len(verified),
+        "comparable": comparable + len(verified),
         "affected_keys": affected,
         "counts": counts,
         "finding_count": sum(counts.values()),
@@ -111,4 +131,4 @@ def compare(source: Snapshot, target: Snapshot, tolerance="0.00", limit=25):
             for row in samples
         ],
         "investigation": investigate(counts, delta, checks),
-    }
+    }, checkpoint

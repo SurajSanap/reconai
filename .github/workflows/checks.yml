@@ -6,6 +6,18 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      RECONAI_TEST_PG: "host=127.0.0.1 user=recon_reader dbname=postgres"
     steps:
       - uses: actions/checkout@v5
         with:
@@ -16,6 +28,7 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pip check
       - run: python -m ruff check && python -m ruff format --check
+      - run: psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f tests/postgres.sql
       - run: python -m pytest -q
       - run: python -m pytest -q -m browser
       - run: python -m tools.static_demo
@@ -28,5 +41,9 @@ jobs:
         run: |
           docker compose up --build --wait --wait-timeout 90
           curl -fsS http://127.0.0.1:8765/api/reports/telecom-incident | python -c 'import json,sys; assert json.load(sys.stdin)["affected_keys"] == 7'
+          python -m tools.smoke submit
+          docker compose restart workspace
+          docker compose up --wait --wait-timeout 90
+          python -m tools.smoke verify
       - if: always()
         run: docker compose down
