@@ -1,4 +1,4 @@
-"""Build a static review of exactly the same four reports for GitHub Pages."""
+"""Publish the four controls/incidents and a synthetic corrected replay."""
 
 import json
 import tempfile
@@ -31,9 +31,19 @@ def build(out: Path):
     with tempfile.TemporaryDirectory() as directory:
         store = Store(Path(directory))
         runs = [store.execute(job.name) for job in reversed(DEFAULTS)]
-        data = {"reports": {r["id"]: r for r in runs}, "state": store.state()}
         if [r["decision"] for r in runs] != ["pass", "hold", "pass", "hold"]:
             raise ValueError("unexpected synthetic decisions")
+        # Simulate a corrected export arriving at the same approved target alias.
+        original = runs[-1]
+        store.sources["billing-ledger"] = store.sources["billing-control"]
+        rerun = store.execute("billing-close", original)
+        if rerun["decision"] != "pass" or rerun["changes"]["inputs"] != {
+            "source": "same",
+            "target": "changed",
+        }:
+            raise ValueError("invalid replay example")
+        runs.append(rerun)
+        data = {"reports": {r["id"]: r for r in runs}, "state": store.state()}
         (out / "snapshot.json").write_text(json.dumps(data), encoding="utf-8")
     (out / "assets").mkdir()
     for name in ["app.js", "app.css"]:

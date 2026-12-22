@@ -126,10 +126,38 @@ def test_public_site(tmp_path, browser):
                 expect(page.locator("#job")).to_have_count(0)
                 if os.getenv("SCREENSHOTS"):
                     page.screenshot(path=f"docs/release/overview-{width}.png", full_page=True)
-                page.locator("tbody button").first.click()
+                page.get_by_role("button", name="Compare replay").click()
+                expect(page.locator("main")).to_contain_text("Replay #5 compared with #4")
+                expect(page.get_by_text("cleared", exact=True)).to_have_count(7)
+                assert page.locator("body").evaluate("(body)=>body.scrollWidth<=innerWidth")
+                if os.getenv("REPLAY_SCREENSHOTS"):
+                    page.screenshot(path=f"docs/release/replay-{width}.png", full_page=True)
+                page.get_by_role("button", name="Open original #4").click()
                 expect(page.locator("main")).to_contain_text("EV-000001")
                 expect(page.get_by_text("Start review")).to_have_count(0)
                 page.close()
         finally:
             server.shutdown()
             thread.join()
+
+
+def test_request_lost_after_commit(web, browser):
+    page = browser.new_page()
+    page.goto(web)
+
+    def lose_response(route):
+        assert route.request.headers.get("idempotency-key")
+        response = route.fetch()
+        assert response.status == 200
+        route.abort()
+
+    page.route("**/api/v1/jobs/billing-close/runs", lose_response, times=1)
+    page.get_by_role("button", name="Run comparison").click()
+    expect(page.get_by_text("Find result")).to_be_visible()
+    page.reload()
+    page.get_by_role("button", name="Find result").click()
+    expect(page.locator("main")).to_contain_text("EV-000002")
+    expect(page.locator("#recovery")).to_be_hidden()
+    page.get_by_role("button", name="History", exact=True).click()
+    expect(page.locator("tbody tr")).to_have_count(1)
+    page.close()
