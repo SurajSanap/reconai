@@ -563,3 +563,43 @@ pre {
     padding: 14px;
   }
 }
+
+#recovery {
+  margin: 18px 4% 0;
+  border-color: #deb363;
+}
+#recovery .tools {
+  margin-top: 14px;
+}
+.input-changes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.tag.cleared,
+.tag.same {
+  background: #daf5eb;
+  color: #065947;
+}
+.tag.new,
+.tag.updated {
+  background: #ffebd5;
+  color: #85421a;
+}
+@media (max-width: 450px) {
+  .tabs button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+}
+
+@media (max-width: 670px) {
+  .comparison thead { display: table-header-group; }
+  .comparison tr { display: table-row; }
+  .comparison td::before { display: none; }
+  .comparison td, .comparison th { padding: 9px 4px; }
+  .comparison td { border-bottom: 1px solid var(--line); }
+  .comparison td:first-child { width: 45%; text-transform: capitalize; }
+}

@@ -58,16 +58,21 @@ let state,
   pending = false;
 const preview = document.body.hasAttribute("data-preview");
 
-async function api(route, method = "GET", data) {
+async function api(route, method = "GET", data, key) {
   const res = await fetch("/api/v1/" + route, {
     method,
     headers: {
       "X-ReconAI": state?.session || "",
       "Content-Type": "application/json",
+      ...(key ? { "Idempotency-Key": key } : {}),
     },
     body: data === undefined ? undefined : JSON.stringify(data),
   });
-  if (!res.ok) throw new Error((await res.json()).detail || "Request failed");
+  if (!res.ok)
+    throw Object.assign(
+      new Error((await res.json()).detail || "Request failed"),
+      { status: res.status },
+    );
   return res.json();
 }
 function alertUser(message = "") {
@@ -146,9 +151,11 @@ function overview() {
     head(
       "Reconciliation overview",
       preview
-        ? "Four synthetic runs · Select a run to inspect its evidence."
+        ? "A corrected batch is ready. Compare its replay with the original hold."
         : "Review billing and financial migrations before release.",
-      jobPicker(),
+      preview
+        ? button("Compare replay", "open", state.runs[0].id, "primary")
+        : jobPicker(),
     ) +
       stats([
         ["Comparisons", m.runs, pass + " passed"],
@@ -390,6 +397,108 @@ function investigation(r) {
       : "")
   );
 }
+function compareReplay(r) {
+  const { original, current: latest, inputs, findings, coverage } = r.changes;
+  const previous = button(
+    "Open original #" + r.replay_of,
+    "open",
+    r.replay_of,
+    "link",
+  );
+  const title = "Replay #" + r.id + " compared with #" + r.replay_of;
+  if (coverage === "unavailable")
+    return panel(
+      title,
+      "<p>One execution failed. A complete comparison requires two successful executions.</p>",
+      previous,
+    );
+  const counts = Object.keys({ ...original.counts, ...latest.counts });
+  const formatCheck = (ok) => tag(ok ? "pass" : "fail");
+  const metrics = [
+    ["Decision", tag(original.decision), tag(latest.decision)],
+    ["Affected keys", original.affected_keys, latest.affected_keys],
+    ["Total findings", original.finding_count, latest.finding_count],
+    [
+      "Known delta (USD)",
+      esc(original.delta ?? "Unknown"),
+      esc(latest.delta ?? "Unknown"),
+    ],
+    ...counts.map((k) => [
+      esc(k.replaceAll("_", " ")),
+      original.counts[k] ?? 0,
+      latest.counts[k] ?? 0,
+    ]),
+  ];
+  const checks = Object.keys(original.checks).map((k) => [
+    esc(k.replaceAll("_", " ")),
+    formatCheck(original.checks[k]),
+    formatCheck(latest.checks[k]),
+  ]);
+  const headers = ["Metric", "Original", "Replay"];
+  const intro = panel(
+    title,
+    `<div class="input-changes">Source ${tag(inputs.source)} Target ${tag(inputs.target)}</div>
+    <p>Fingerprints compare input snapshots. The original decision and review history stay intact.</p>`,
+    previous,
+  );
+  const detail =
+    coverage === "partial"
+      ? "<p>Examples were truncated in at least one run. Only the full counts and checks can be compared.</p>"
+      : table(
+          ["Key", "Finding", "Field", "Change"],
+          findings.map((f) => [
+            esc(f.id),
+            tag(f.kind),
+            esc(f.field),
+            tag(f.change),
+          ]),
+        ) +
+        "<p>Cleared means the same key, finding type and field no longer appear together. Review new findings and key integrity before sign-off.</p>";
+  return (
+    intro +
+    '<div class="columns comparison">' +
+    panel("Outcome", table(headers, metrics)) +
+    panel("Validation checks", table(["Check", "Original", "Replay"], checks)) +
+    "</div>" +
+    panel("Finding changes", detail)
+  );
+}
+
+const recoverySlot = "reconai.pending.v1";
+function recoveryBanner() {
+  if (preview) return;
+  const panel = byId("recovery");
+  panel.hidden = !sessionStorage.getItem(recoverySlot);
+  if (!panel.hidden)
+    panel.innerHTML =
+      '<h2>Check an interrupted submission</h2><p>Look for the saved result before starting another job. Checking does not run the comparison again.</p><div class="tools">' +
+      button("Find result", "recover", "", "primary") +
+      button("Dismiss", "dismiss") +
+      "</div>";
+}
+async function submitRun(route) {
+  if (sessionStorage.getItem(recoverySlot))
+    throw new Error("Check or dismiss the previous submission first.");
+  const key = crypto.randomUUID();
+  sessionStorage.setItem(recoverySlot, key);
+  try {
+    return await api(route, "POST", undefined, key);
+  } catch (e) {
+    // A rejected request never entered the run transaction.
+    if ([403, 409, 413, 422, 429].includes(e.status))
+      sessionStorage.removeItem(recoverySlot);
+    throw e;
+  }
+}
+async function showSubmission(report) {
+  await sync();
+  current = report;
+  tab = current.changes ? "Changes" : "Evidence";
+  result();
+  sessionStorage.removeItem(recoverySlot);
+  window.scrollTo(0, 0);
+}
+
 function result(filter = "All") {
   const r = current;
   const next = {
@@ -415,7 +524,7 @@ function result(filter = "All") {
           r.replay_of +
           (r.same_inputs
             ? " · Same inputs"
-            : " · Inputs changed or unavailable")
+            : r.changes?.coverage === "unavailable" ? " · Inputs unavailable" : " · Inputs changed")
         : ""),
     tools,
   );
@@ -423,6 +532,7 @@ function result(filter = "All") {
     show(
       "result",
       summary +
+        (r.changes ? compareReplay(r) : "") +
         panel(
           "Blocked during " + esc(r.phase),
           `<p>${esc(r.error)} · ${esc(r.action)}</p>`,
@@ -430,7 +540,7 @@ function result(filter = "All") {
     );
     return;
   }
-  const nav = `<div class="tabs">${["Evidence", "Lineage", "Investigation"].map((t) => button(t, "tab", t, t === tab ? "chosen" : "")).join("")}</div>`;
+  const nav = `<div class="tabs">${[...(r.changes ? ["Changes"] : []), "Evidence", "Lineage", "Investigation"].map((t) => button(t, "tab", t, t === tab ? "chosen" : "")).join("")}</div>`;
   show(
     "result",
     summary +
@@ -449,11 +559,13 @@ function result(filter = "All") {
         ],
       ]) +
       nav +
-      (tab === "Lineage"
-        ? lineage(r)
-        : tab === "Investigation"
-          ? investigation(r)
-          : evidence(r, filter)),
+      (tab === "Changes"
+        ? compareReplay(r)
+        : tab === "Lineage"
+          ? lineage(r)
+          : tab === "Investigation"
+            ? investigation(r)
+            : evidence(r, filter)),
   );
 }
 const pages = { overview, jobs, history, sources, incidents, system, settings };
@@ -481,6 +593,7 @@ async function handle(fn) {
     alertUser(e.message || "Cannot reach the workspace.");
   } finally {
     controls.forEach((el) => (el.disabled = false));
+    recoveryBanner();
     pending = false;
     document.body.removeAttribute("aria-busy");
   }
@@ -500,7 +613,7 @@ document.addEventListener("click", (event) => {
     }
     if (key === "open") {
       current = preview ? site.reports[value] : await api("runs/" + value);
-      tab = "Evidence";
+      tab = current.changes ? "Changes" : "Evidence";
       result();
     }
     if (key === "tab") {
@@ -509,15 +622,24 @@ document.addEventListener("click", (event) => {
     }
     if (key === "export") exportRun();
     if (key === "run" || key === "replay") {
-      current = await api(
+      const route =
         key === "run"
           ? "jobs/" + byId("job").value + "/runs"
-          : "runs/" + current.id + "/replay",
-        "POST",
+          : "runs/" + current.id + "/replay";
+      await showSubmission(await submitRun(route));
+    }
+    if (key === "recover") {
+      await showSubmission(
+        await api(
+          "submissions/receipt",
+          "GET",
+          undefined,
+          sessionStorage.getItem(recoverySlot),
+        ),
       );
-      tab = "Evidence";
-      await sync();
-      result();
+    }
+    if (key === "dismiss") {
+      sessionStorage.removeItem(recoverySlot);
     }
     if (key === "transition") {
       current = await api("runs/" + current.id, "PATCH", { status: value });
