@@ -470,6 +470,9 @@ function exportRun() {
 async function handle(fn) {
   if (pending) return;
   pending = true;
+  // Remove the previous view's actions from the tab order until the mutation commits.
+  const controls = document.querySelectorAll("button:enabled");
+  controls.forEach((el) => (el.disabled = true));
   alertUser();
   document.body.setAttribute("aria-busy", "true");
   try {
@@ -477,6 +480,7 @@ async function handle(fn) {
   } catch (e) {
     alertUser(e.message || "Cannot reach the workspace.");
   } finally {
+    controls.forEach((el) => (el.disabled = false));
     pending = false;
     document.body.removeAttribute("aria-busy");
   }

@@ -70,7 +70,14 @@ def test_operations(web, browser, width):
     if os.getenv("SCREENSHOTS"):
         page.screenshot(path=f"docs/investigation-{width}.png", full_page=True)
     press("Start review")
+
+    def slow_review(route):
+        time.sleep(0.25)
+        route.continue_()
+
+    page.route("**/api/v1/runs/1", slow_review)
     press("Resolve review")
+    expect(page.get_by_role("button", name="Reopen")).to_be_visible()
     press("Replay")
     expect(page.locator("main")).to_contain_text("Same inputs")
     with page.expect_download() as download:
