@@ -13,6 +13,7 @@ from .connectors import catalog, read
 from .contracts import Job, Strict
 from .engine import reconcile
 from .investigator import investigate
+from .replay import changes, recover, request_digest
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs(name TEXT PRIMARY KEY, spec TEXT NOT NULL, checkpoint TEXT);
@@ -22,6 +23,9 @@ CREATE TABLE IF NOT EXISTS runs(
  affected INTEGER, rows INTEGER, report TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS by_job ON runs(job,id);
+CREATE TABLE IF NOT EXISTS submissions(
+    digest TEXT PRIMARY KEY, run_id INTEGER NOT NULL UNIQUE REFERENCES runs(id)
+);
 CREATE TABLE IF NOT EXISTS settings(name TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, at TEXT DEFAULT CURRENT_TIMESTAMP, action TEXT NOT NULL, subject TEXT NOT NULL);
 """
@@ -69,6 +73,7 @@ class Store:
     def session(self):
         with closing(sqlite3.connect(self.path, timeout=5)) as db, db:
             db.row_factory = sqlite3.Row
+            db.execute("PRAGMA foreign_keys=ON")
             yield db
 
     def state(self):
@@ -125,16 +130,19 @@ class Store:
             audit(db, "enable" if active else "disable", name)
 
     def put(self, job):
+        with self.session() as db:
+            self._save_job(db, job)
+
+    def _save_job(self, db, job):
         for alias in (job.source, job.target):
             if alias not in self.sources or self.sources[alias].window != job.window:
                 raise ValueError("unregistered alias or incompatible window")
-        with self.session() as db:
-            db.execute(
-                """INSERT INTO jobs(name,spec) VALUES(?,?) ON CONFLICT(name) DO UPDATE SET
+        db.execute(
+            """INSERT INTO jobs(name,spec) VALUES(?,?) ON CONFLICT(name) DO UPDATE SET
                 spec=excluded.spec,checkpoint=NULL WHERE jobs.spec!=excluded.spec""",
-                (job.name, job.model_dump_json()),
-            )
-            audit(db, "save job", job.name)
+            (job.name, job.model_dump_json()),
+        )
+        audit(db, "save job", job.name)
 
     def get(self, run_id):
         with self.session() as db:
@@ -142,6 +150,13 @@ class Store:
             if not r:
                 raise ValueError("unknown run")
             return {**json.loads(r[0]), "id": run_id, "status": r[1]}
+
+    def receipt(self, key):
+        with self.session() as db:
+            row = db.execute(
+                "SELECT run_id FROM submissions WHERE digest=?", (request_digest(key),)
+            ).fetchone()
+        return self.get(row[0]) if row else None
 
     def transition(self, run_id, status):
         allowed = {"open": {"reviewing"}, "reviewing": {"resolved"}, "resolved": {"open"}}
@@ -152,15 +167,35 @@ class Store:
             db.execute("UPDATE runs SET status=? WHERE id=?", (status, run_id))
             audit(db, status, str(run_id))
 
-    def execute(self, name, replay=None):
+    def execute(self, name, replay=None, *, request_id=None, submitted: Job | None = None):
+        digest = request_digest(request_id)
         start = time.monotonic()
         with self.session() as db:
             db.execute("BEGIN IMMEDIATE")
             saved = db.execute("SELECT spec,checkpoint FROM jobs WHERE name=?", (name,)).fetchone()
-            if not saved:
+            if submitted is not None:
+                if name != submitted.name or replay is not None:
+                    raise ValueError("inconsistent submission")
+                job = submitted
+            elif saved:
+                job = (
+                    Job.model_validate(replay["job"])
+                    if replay
+                    else Job.model_validate_json(saved[0])
+                )
+            else:
                 raise ValueError("unknown job")
-            job = Job.model_validate(replay["job"]) if replay else Job.model_validate_json(saved[0])
+            if digest:
+                prior_run = recover(db, digest, job, replay["id"] if replay else None)
+                if prior_run:
+                    return prior_run
             spec = job.model_dump_json()
+            checkpoint_data = (
+                saved["checkpoint"] if saved and saved["spec"] == spec and not replay else None
+            )
+            # CLI registration must not overwrite later edits when a request is retried.
+            if submitted is not None:
+                self._save_job(db, job)
             aliases = (job.source, job.target)
             disabled = setting(db, "disabled", [])
             settings = setting(db, "preferences", Settings().model_dump())
@@ -176,7 +211,7 @@ class Store:
                 phase = "target"
                 right = read(configs[1], job)
                 phase = "comparison"
-                prior = json.loads(saved[1]) if saved[1] and not replay else {}
+                prior = json.loads(checkpoint_data) if checkpoint_data else {}
                 report, checkpoint = reconcile(left, right, job.rules, prior)
                 phase = "investigation"
                 events = [event for config in configs for event in config.events()]
@@ -208,6 +243,8 @@ class Store:
                     error=type(exc).__name__,
                     action="Block release. Check the registered input, access, closure and schema.",
                 )
+            if replay:
+                evidence["changes"] = changes(replay, evidence)
             ms = round((time.monotonic() - start) * 1000)
             evidence["duration_ms"] = ms
             status = "clear" if evidence["decision"] == "pass" else "open"
@@ -225,5 +262,7 @@ class Store:
                     json.dumps(evidence),
                 ),
             ).lastrowid
+            if digest:
+                db.execute("INSERT INTO submissions VALUES (?,?)", (digest, run_id))
             audit(db, evidence["decision"], f"{name} #{run_id}")
             return {**evidence, "id": run_id, "status": status}

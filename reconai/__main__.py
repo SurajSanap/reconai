@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -39,7 +40,13 @@ def main(argv=None):
     workspace.add_argument("--container", action="store_true")
     batch = commands.add_parser("run", help="save and execute a JSON job")
     batch.add_argument("job", type=Path)
-    for command in (workspace, batch):
+    replay = commands.add_parser("replay", help="recheck a saved run against current snapshots")
+    replay.add_argument("run_id", type=int)
+    for command in (batch, replay):
+        command.add_argument(
+            "--request-id", help="reuse this identifier to recover a committed request"
+        )
+    for command in (workspace, batch, replay):
         command.add_argument("--catalog", type=Path)
         command.add_argument("--state", type=Path, default=Path("runs"))
     args = cli.parse_args(argv)
@@ -50,7 +57,7 @@ def main(argv=None):
             report = compare(load(args.source), load(args.target), args.tolerance, args.limit)
             print(json.dumps(report, indent=2))
             return 0 if report["decision"] == "pass" else 1
-        elif args.command in ("workspace", "run"):
+        elif args.command in ("workspace", "run", "replay"):
             from .connectors import catalog
             from .contracts import Job
             from .store import Store
@@ -58,8 +65,13 @@ def main(argv=None):
             store = Store(args.state, catalog(args.catalog))
             if args.command == "run":
                 job = Job.model_validate_json(args.job.read_bytes())
-                store.put(job)
-                result = store.execute(job.name)
+                result = store.execute(job.name, submitted=job, request_id=args.request_id)
+            elif args.command == "replay":
+                original = store.get(args.run_id)
+                result = store.execute(
+                    original["job"]["name"], original, request_id=args.request_id
+                )
+            if args.command in ("replay", "run"):
                 print(json.dumps(result, indent=2))
                 return {"pass": 0, "hold": 1, "error": 2}[result["decision"]]
             import uvicorn
@@ -85,8 +97,8 @@ def main(argv=None):
             with server(args.port, args.container) as httpd:
                 print(f"Synthetic demo at http://127.0.0.1:{args.port}", flush=True)
                 httpd.serve_forever()
-    except (OSError, ValueError, csv.Error, duckdb.Error) as exc:
-        detail = type(exc).__name__ if args.command in ("workspace", "run") else str(exc)
+    except (OSError, ValueError, csv.Error, duckdb.Error, sqlite3.Error, OverflowError) as exc:
+        detail = type(exc).__name__ if args.command in ("workspace", "run", "replay") else str(exc)
         print(f"Cannot complete {args.command}: {detail}", file=sys.stderr)
         return 2
     except KeyboardInterrupt:

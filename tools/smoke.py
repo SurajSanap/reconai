@@ -14,6 +14,7 @@ def request(url, token=None):
     if token:
         req.data = b""
         req.add_header("X-Reconai", token)
+        req.add_header("Idempotency-Key", "restart-smoke")
     with urllib.request.urlopen(req, timeout=20) as response:
         return json.load(response)
 
@@ -28,3 +29,6 @@ if __name__ == "__main__":
     else:
         run = request("runs/" + marker.read_text())
         assert run["decision"] == "hold" and run["status"] == "open"
+        state = request("state")
+        assert request("jobs/billing-close/runs", state["session"]) == run
+        assert request("state")["metrics"] == state["metrics"]
