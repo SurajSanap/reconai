@@ -19,3 +19,7 @@ See [progress](PROGRESS.md) for evidence. The presence of a file alone does not 
 ## 1.0 gate review
 
 See the [verification ledger](PROGRESS.md). Local release criteria are scoped to the synthetic single-operator exercise. A model integration test using a fake transport cannot establish live model quality. The contributor exercise has been tested locally. Independent adoption, customer acceptance, production operations and any live model claim require separate evidence.
+
+## 1.1 · Retry safety
+
+The acceptance gates are one committed run for a repeated ID, recovery after restart, conflict detection, preservation of original holds and no per-key conclusions from truncated comparisons. See the [operating guide](learning/04-retries.md).

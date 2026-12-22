@@ -6,7 +6,13 @@ ReconAI is a single-operator workspace for rehearsing data migrations. Compare c
 
 **[Open the public demo](https://surajsanap.github.io/reconai/)** · [Run locally](docs/SETUP.md) · [Case study](docs/case-study/README.md) · [CI](https://github.com/SurajSanap/reconai/actions/workflows/checks.yml)
 
-![ReconAI overview with four synthetic comparisons, a trend chart and two incidents](docs/release/overview-1360.png)
+![A corrected replay passes all five checks while the original seven-key hold remains on record](docs/release/replay-1360.png)
+
+## New in 1.1 · Retry safely and compare replays
+
+Open the [demo](https://surajsanap.github.io/reconai/) and choose **Compare replay**. Run #4 has seven affected keys. Run #5 checks the corrected target and passes. Their net deltas are identical. The comparison shows exactly which checks changed and preserves the original hold.
+
+If a scheduler loses its response, send the **same request ID** again to recover the committed result. For a fresh comparison after a correction, use **Replay**. See the [retry guide](docs/learning/04-retries.md) and [mobile example](docs/release/replay-390.png).
 
 ## Start in five minutes
 
@@ -19,9 +25,9 @@ python -m reconai workspace
 
 Open [the local workspace](http://127.0.0.1:8766). Run **billing-close**, then open **Investigation**. A repeated charge replaced an equally priced event. Two amount errors also cancel out. The batch totals hide all three problems. Review the affected keys, inspect **Lineage**, and replay the run. Compare **billing-control** to see a clean decision.
 
-Alternatively use `docker compose up --build --wait`. The [public site](https://surajsanap.github.io/reconai/) contains four precomputed synthetic reports. Job execution, source controls, incident updates and settings are available locally.
+Alternatively use `docker compose up --build --wait`. The [public site](https://surajsanap.github.io/reconai/) contains five precomputed synthetic reports. Job execution, source controls, incident updates and settings are available locally.
 
-## What ships in v1.0
+## What ships in v1.1
 
 | Capability | Implementation |
 | --- | --- |

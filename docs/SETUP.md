@@ -37,3 +37,16 @@ python -m reconai workspace --catalog out/retry/catalog.json --state out/retry/s
 The first two comparisons intentionally exit 1. A fresh first run screens zero keys. The repeat verifies 113 exact pairs outside the SQL join. The clean Parquet pair passes. The pipeline rates 60 calls and texts, introduces a retry in a disposable staging database, exports an extra posting and exits 1. Inspect daily-billing in History. Run `python -m tools.billing_pipeline out/clean --clean` to remove the fault in a new folder. Generated directories must be new.
 
 Check `$LASTEXITCODE` in PowerShell or `$?` on a POSIX shell. Preserve input files and block release on any error. For the original fixed four-scenario viewer run `python -m reconai demo` on port 8765.
+
+## Practice safe retries
+
+Use a fresh state directory for this exercise. Repeating the same request returns the same hold. A replay uses a different key.
+
+```sh
+python -m reconai run examples/job.json --state runs/retry-demo --request-id close-001
+python -m reconai run examples/job.json --state runs/retry-demo --request-id close-001
+python -m reconai replay 1 --state runs/retry-demo --request-id verify-001
+python -m reconai workspace --state runs/retry-demo
+```
+
+All three comparisons return exit 1 because the inputs remain faulty. History shows two runs. Select the replay to inspect **Changes**. For an example with a corrected export choose **Compare replay** in the [public preview](https://surajsanap.github.io/reconai/).

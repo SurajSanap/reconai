@@ -20,3 +20,7 @@ The controller needs a separate aggregate cap because acceptable cents can accum
 Engineering owns adapter access and retries. Billing owns final release. Support owns queue review and escalation. At shift start inspect health, the latest window, outstanding errors and run durations. Compare anomaly signals to late-arrival logs. Preserve the report before changing a rule. On a missing report or incompatible schema, fall back to manual review. Use the [recovery drill](../DEPLOYMENT.md). Log a fresh decision after correction.
 
 Before production, obtain an approved data handling model, validate two independent billing cycles in shadow mode and time investigations against the existing checklist. Track human approval, false holds and missed incidents. None of those external trials have been conducted.
+
+## 1.1 exercise · lost response and corrected export
+
+Assume a response disappears after commit. Recover the receipt and confirm the queue did not grow. Then inspect the public correction scenario. Run 4 holds seven affected IDs. Run 5 uses the same source and a corrected target. All seven reported findings clear and the replay passes. The original review stays open. A human still owns disposition of that incident and any billing action.

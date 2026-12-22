@@ -26,3 +26,7 @@ Before a pilot, ask who certifies snapshot alignment, how to handle rerates and 
 ## 1.0 outcome
 
 The local release covers P0 and the single-operator portion of P1. It adds operator-approved JSON feeds, incremental exact-pair screening, optional local classification, persistent history and incident review. See [evidence](PROGRESS.md). The product hypothesis remains unverified with real operators. Direct Snowflake and Databricks connections, Spark-sized workloads, shared identities and production deployment depend on evidence from a pilot.
+
+## 1.1 · Interrupted submissions
+
+A scheduler may lose an acknowledgement after a batch finishes. Support needs a read-only way to recover the result. After an actual correction, billing needs evidence that the source stayed the same, the target changed and the original issues cleared. These operations are separate. Request keys deduplicate submissions within one ledger. A replay gets its own identity and compares current snapshots under the frozen rules.

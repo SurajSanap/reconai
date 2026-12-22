@@ -2,6 +2,14 @@
 
 [Milestone 2](https://github.com/SurajSanap/reconai/milestone/2) · [Issue 3](https://github.com/SurajSanap/reconai/issues/3) · [PR 4](https://github.com/SurajSanap/reconai/pull/4) · [Linux verification](https://github.com/SurajSanap/reconai/actions/runs/50963399768) · [Public demo](https://surajsanap.github.io/reconai/)
 
+## 1.1 update · 22 December 2026
+
+[Milestone 3](https://github.com/SurajSanap/reconai/milestone/3) · [Issue 5](https://github.com/SurajSanap/reconai/issues/5) · [PR 6](https://github.com/SurajSanap/reconai/pull/6) · [Retry guide](learning/04-retries.md)
+
+Added keyed run and replay submission, read-only receipt lookup, session recovery, before-and-after checks and the fifth synthetic report. The original release record follows below.
+
+Windows passed 82 tests with the PostgreSQL integration test reserved for Linux. Four concurrent stores committed a single keyed run. An injected rollback left no receipt. A browser test discarded a committed response and recovered the original after reload. A clean source archive reproduced exit 1 twice for the same ID with a single stored run. Ruff, pip check, the development dependency audit and tracked-file secret scan passed. Screenshots cover desktop and mobile. [Linux CI](https://github.com/SurajSanap/reconai/actions/runs/50966333381) passed the PostgreSQL integration and repeated a keyed POST after the Compose restart without a second run. No change to the existing scale cap or operator trust boundary.
+
 ## Scope
 
 ReconAI 1.0 is a local, single-operator release for synthetic migration exercises. It includes a separate static public demonstration. No claims of production readiness, actual customer interviews, live model accuracy or independent adoption.

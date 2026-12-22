@@ -41,3 +41,7 @@ Run from a clean checkout in a fresh venv. The CI workflow provisions an ephemer
 | python -m pytest -q tests/test_investigation.py | Prompt boundary, mock model, anomaly holdout and rated usage pipeline | A mock tests the adapter. No live model benchmark is claimed. |
 
 The original trial above records the prototype. The release trial was performed separately. Scale tests use tracemalloc and report Python allocations only. DuckDB native memory is excluded. The full and repeat timings cover different boundaries, so do not infer a speedup. The classifier and deterministic baseline both selected six of six expected playbooks. All 27 structured references per method matched the source report. This measures reference consistency, not expert-judged root cause accuracy. These synthetic examples do not establish effectiveness on external data.
+
+## Retry and replay verification
+
+Run `python -m pytest -q tests/test_replay.py` and `python -m pytest -q -m browser tests/test_browser.py`. The tests simulate rollback before receipt insertion, four concurrent clients, a stale CLI submission, invalid identifiers, a failed source, truncated examples and a browser response lost after commit. The Compose probe repeats a POST across restart and asserts that the receipt and run metrics are unchanged. Set REPLAY_SCREENSHOTS=1 to capture the public comparison at both tested widths.

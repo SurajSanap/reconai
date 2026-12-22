@@ -63,8 +63,31 @@ $result = Invoke-RestMethod -Method Post -Headers $headers -Uri "$api/jobs/billi
 $result | Select-Object id, decision, affected_keys, screened
 ```
 
-Check **decision** even on HTTP 200. A registered job can return error during manifest, source, target, comparison or investigation. Error reports contain phase and exception type without driver messages. Never approve on timeout, error or missing response. Check existing history before retrying a write. Invalid input returns 422, cross-origin or missing token 403, conflicting writer 409, unbounded body 413, and rate limit 429.
+Check **decision** even on HTTP 200. A registered job can return error during manifest, source, target, comparison or investigation. Error reports contain phase and exception type without driver messages. Never approve on timeout, error or missing response. Use the receipt lookup below before retrying an interrupted comparison. Check history before repeating other writes. Invalid input returns 422, cross-origin or missing token 403, conflicting writer 409, unbounded body 413, and rate limit 429.
 
 Jobs require distinct aliases, matching windows, a key containing event_id and optional category or occurred_at, a compare list including amount, and required fields including the key, amount and occurred_at. Keys and compare lists are disjoint. Composite IDs use ordered JSON arrays. A missing key part is a null key. Both row_tolerance and total_tolerance are USD strings. A job can omit category from required or exclude it from comparison. A closed job always validates time membership.
 
 The **run** CLI registers a job then executes it and persists the same report. A schema or access error exits 2. Review status never changes decision. Replay does not update a job checkpoint. Only inspect stored evidence from a trusted directory.
+
+## 1.1 · Recovery and replay
+
+Both POST /api/v1/jobs/{name}/runs and POST /api/v1/runs/{id}/replay accept an optional Idempotency-Key header. Use a unique non-secret request identifier per logical action, starting with an ASCII letter or digit, followed by up to 127 ASCII letters, digits, periods, underscores, colons or hyphens. Values are case-sensitive. Omit it to retain the original behavior of executing on every call.
+
+The response header Idempotency-Replayed is false on the first keyed execution and true for a recovered result. This header concerns delivery retries. The report's replay_of field identifies an intentional fresh comparison. Reusing a key with another normalized contract or parent run returns HTTP 409. A concurrent in-flight write may also return 409. Wait for completion and check the receipt. A stored error remains an error on retry. Use a new request ID after fixing the input.
+
+GET /api/v1/submissions/receipt with the same Idempotency-Key returns the committed report and current review status without contacting the sources. HTTP 404 means no receipt is committed yet. A write may still be in progress. Keys persist as digests in the same SQLite state folder. They have no expiry, never serve as credentials and are absent from exports.
+
+```powershell
+$api = 'http://127.0.0.1:8766/api/v1'
+$headers = @{
+  'X-ReconAI' = (Invoke-RestMethod "$api/state").session
+  'Idempotency-Key' = [guid]::NewGuid().ToString()
+}
+$first = Invoke-RestMethod -Method Post -Uri "$api/jobs/billing-close/runs" -Headers $headers
+$receipt = Invoke-RestMethod -Uri "$api/submissions/receipt" -Headers $headers
+$receipt.id -eq $first.id
+```
+
+The new replay command accepts an existing numeric run ID, --state, --catalog and --request-id. A reused CLI response adds reused=true and retains its decision and exit status. Registration and execution of a CLI job are atomic. A retry of the original job file leaves any later changes to the saved job intact.
+
+The changes object includes original and current metrics, per-side input fingerprint comparisons and coverage. With complete evidence, findings are matched by ordered key, kind and field. They are new, cleared, unchanged or updated when their retained values differ. Partial coverage suppresses the per-finding list if either example set is truncated. An input failure yields unavailable coverage. A cleared finding alone does not guarantee a clean batch.

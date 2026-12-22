@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 · 22 December 2026
+
+- Added optional idempotency keys for scheduled and API submissions. SQLite now commits receipts together with their runs, checkpoints and audit entries.
+- Added the replay CLI, before-and-after evidence, interrupted-response recovery in the browser and a synthetic correction in the public demo.
+- Kept the existing endpoints, unkeyed behavior and stored 1.0 reports. Opening a workspace creates the submissions table. Older reports have no receipt or replay comparison until a new keyed submission or replay is made.
+
 ## 1.0.0 · 22 December 2026
 
 First single-operator release for trusted synthetic billing rehearsals.

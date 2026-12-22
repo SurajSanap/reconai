@@ -75,3 +75,26 @@ flowchart TD
 ```
 
 The service runs in one Uvicorn process. Jobs contain versioned JSON and optional checkpoints. Runs persist the executed specification, decision, evidence JSON and lifecycle. Settings stores disabled aliases and preferences. Audit records state changes. SQLite commits each run together with its checkpoint and activity record. Incident state is a column on a run. The earlier ER diagram describes a possible normalized schema. See [ADR 0002](decisions/0002-workspace.md).
+
+## Request handling in 1.1
+
+```mermaid
+sequenceDiagram
+  participant C as CLI or local browser
+  participant S as Run service
+  participant D as SQLite
+  C->>S: Submit with request ID
+  S->>D: Begin immediate and look up digest
+  alt Existing matching submission
+    D-->>S: Original report and current status
+  else New submission
+    S->>S: Read snapshots and compare
+    S->>D: Commit report, checkpoint, audit and receipt
+  end
+  S-->>C: Return run ID and decision
+  C->>S: Look up interrupted request
+  S->>D: Read committed receipt
+  D-->>C: Saved evidence
+```
+
+The submissions table maps a primary-key digest to one unique run. SQLite serializes writers. A key collision with another logical operation returns a conflict. The report keeps the original contract and parent ID. A new replay computes a bounded comparison from persisted summaries and retained finding samples. Review state is independent. See [ADR 0003](decisions/0003-retries.md).
