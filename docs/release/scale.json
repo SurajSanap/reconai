@@ -1,0 +1,24 @@
+{
+  "python": "3.12.2",
+  "system": "Windows",
+  "runs": [
+    {
+      "skew": false,
+      "rows": 50000,
+      "affected": 7,
+      "verified_on_repeat": 49993,
+      "peak_python_bytes": 49076389,
+      "exact_with_parse_seconds": 3.049073000001954,
+      "incremental_without_parse_seconds": 2.2000925000174902
+    },
+    {
+      "skew": true,
+      "rows": 50000,
+      "affected": 25000,
+      "verified_on_repeat": 25000,
+      "peak_python_bytes": 40447195,
+      "exact_with_parse_seconds": 2.8840384999930393,
+      "incremental_without_parse_seconds": 1.5157456000160892
+    }
+  ]
+}

@@ -1,7 +1,57 @@
 {
-  "file-source": {"kind":"csv","location":"examples/telecom/source.csv"},
-  "file-target": {"kind":"csv","location":"examples/telecom/target.csv"},
-  "warehouse": {"kind":"duckdb","location":"out/demo.duckdb","table":"events","enabled":false},
-  "ledger-db": {"kind":"postgres","location":"RECONAI_PG_DSN","table":"postings","enabled":false},
-  "daily-feed": {"kind":"rest","location":"RECONAI_FEED_URL","enabled":false}
+  "file-source": {
+    "currency": "USD",
+    "window": {
+      "start": "2026-03-01T00:00:00Z",
+      "end": "2026-03-02T00:00:00Z"
+    },
+    "watermark": "2026-03-02T01:00:00Z",
+    "kind": "csv",
+    "location": "examples/telecom/source.csv"
+  },
+  "file-target": {
+    "currency": "USD",
+    "window": {
+      "start": "2026-03-01T00:00:00Z",
+      "end": "2026-03-02T00:00:00Z"
+    },
+    "watermark": "2026-03-02T01:00:00Z",
+    "kind": "csv",
+    "location": "examples/telecom/target.csv"
+  },
+  "warehouse": {
+    "currency": "USD",
+    "window": {
+      "start": "2026-03-01T00:00:00Z",
+      "end": "2026-03-02T00:00:00Z"
+    },
+    "watermark": "2026-03-02T01:00:00Z",
+    "kind": "duckdb",
+    "location": "out/demo.duckdb",
+    "table": "events",
+    "enabled": false
+  },
+  "ledger-db": {
+    "currency": "USD",
+    "window": {
+      "start": "2026-03-01T00:00:00Z",
+      "end": "2026-03-02T00:00:00Z"
+    },
+    "watermark": "2026-03-02T01:00:00Z",
+    "kind": "postgres",
+    "location": "RECONAI_PG_DSN",
+    "table": "postings",
+    "enabled": false
+  },
+  "daily-feed": {
+    "currency": "USD",
+    "window": {
+      "start": "2026-03-01T00:00:00Z",
+      "end": "2026-03-02T00:00:00Z"
+    },
+    "watermark": "2026-03-02T01:00:00Z",
+    "kind": "rest",
+    "location": "RECONAI_FEED_URL",
+    "enabled": false
+  }
 }

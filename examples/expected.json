@@ -1,0 +1,17 @@
+{
+  "telecom": [
+    ["EV-000001","missing","event_id"],
+    ["EV-000002","duplicate","event_id"],
+    ["EV-000003","changed","amount"],
+    ["EV-000004","changed","amount"],
+    ["EV-000005","changed","category"],
+    ["EV-000006","changed","occurred_at"],
+    ["EV-000007","changed","category"]
+  ],
+  "finance": [
+    ["TX-000001","missing","event_id"],
+    ["TX-000002","changed","amount"],
+    ["TX-000003","changed","amount"],
+    ["TX-999999","extra","event_id"]
+  ]
+}

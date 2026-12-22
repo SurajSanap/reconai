@@ -1,0 +1,84 @@
+{
+  "injected": 11,
+  "detected": 11,
+  "unexpected": 0,
+  "clean_keys": 240,
+  "false_keys": 0,
+  "false_holds": 0,
+  "triage": {
+    "rules": {
+      "cases": [
+        {
+          "case": "duplicate",
+          "expected": "replay",
+          "selected": "replay"
+        },
+        {
+          "case": "lost",
+          "expected": "cutoff",
+          "selected": "cutoff"
+        },
+        {
+          "case": "late",
+          "expected": "cutoff",
+          "selected": "cutoff"
+        },
+        {
+          "case": "rate",
+          "expected": "mapping",
+          "selected": "mapping"
+        },
+        {
+          "case": "rounding",
+          "expected": "mapping",
+          "selected": "mapping"
+        },
+        {
+          "case": "retry-offset",
+          "expected": "replay",
+          "selected": "replay"
+        }
+      ],
+      "matches": 6,
+      "supported": 27,
+      "claims": 27
+    },
+    "offline": {
+      "cases": [
+        {
+          "case": "duplicate",
+          "expected": "replay",
+          "selected": "replay"
+        },
+        {
+          "case": "lost",
+          "expected": "cutoff",
+          "selected": "cutoff"
+        },
+        {
+          "case": "late",
+          "expected": "cutoff",
+          "selected": "cutoff"
+        },
+        {
+          "case": "rate",
+          "expected": "mapping",
+          "selected": "mapping"
+        },
+        {
+          "case": "rounding",
+          "expected": "mapping",
+          "selected": "mapping"
+        },
+        {
+          "case": "retry-offset",
+          "expected": "replay",
+          "selected": "replay"
+        }
+      ],
+      "matches": 6,
+      "supported": 27,
+      "claims": 27
+    }
+  }
+}

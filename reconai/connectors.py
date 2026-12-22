@@ -75,8 +75,18 @@ def catalog(path=None):
         if not isinstance(extra, dict) or len(extra) > 32:
             raise ValueError("invalid source catalog")
         for name, item in extra.items():
-            if name in sources or not re.fullmatch(NAME, name) or item.get("kind") == "fixture":
-                raise ValueError("invalid or reserved alias")
+            if (
+                name in sources
+                or not re.fullmatch(NAME, name)
+                or not isinstance(item, dict)
+                or "window" not in item
+                or "watermark" not in item
+                or "currency" not in item
+                or item.get("kind") == "fixture"
+            ):
+                raise ValueError(
+                    "expected a unique alias and explicit window, watermark and currency"
+                )
             sources[name] = Source.model_validate(item)
     return sources
 
@@ -157,11 +167,12 @@ def postgres(config):
         ).fetchone()
         if not allowed:
             raise ValueError("a SELECT-only role and base table are required")
-        with db.cursor() as cur:
+        with db.cursor(name="snapshot_stream") as cur:
             query = sql.SQL("SELECT * FROM ONLY public.{} LIMIT %s").format(
                 sql.Identifier(config.table)
             )
             cur.execute(query, (MAX_ROWS + 1,))
+            cur.itersize = 256
             if tuple(c.name for c in cur.description) != COLUMNS or any(
                 c.type_code not in (25, 1043) for c in cur.description
             ):

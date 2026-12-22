@@ -12,7 +12,7 @@ jobs:
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
-          - 5432:5432
+          - 127.0.0.1:5432:5432
         options: >-
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s --health-timeout 5s --health-retries 10
@@ -31,6 +31,7 @@ jobs:
       - run: psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f tests/postgres.sql
       - run: python -m pytest -q
       - run: python -m pytest -q -m browser
+      - run: python -m tools.evaluate
       - run: python -m tools.static_demo
       - run: python -m pip_audit -r requirements.txt
       - name: Check tracked files for secrets

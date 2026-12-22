@@ -86,7 +86,8 @@ def main(argv=None):
                 print(f"Synthetic demo at http://127.0.0.1:{args.port}", flush=True)
                 httpd.serve_forever()
     except (OSError, ValueError, csv.Error, duckdb.Error) as exc:
-        print(f"Cannot complete {args.command}: {exc}", file=sys.stderr)
+        detail = type(exc).__name__ if args.command in ("workspace", "run") else str(exc)
+        print(f"Cannot complete {args.command}: {detail}", file=sys.stderr)
         return 2
     except KeyboardInterrupt:
         return 130

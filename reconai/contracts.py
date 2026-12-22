@@ -10,7 +10,6 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from .inputs import COLUMNS, Snapshot, money, normalize
 
 FieldName = Literal["event_id", "category", "occurred_at", "amount"]
-Alias = str
 DAY = "2026-03-01T00:00:00Z"
 END = "2026-03-02T00:00:00Z"
 NAME = r"^[a-z][a-z0-9_-]{0,39}$"
@@ -91,6 +90,13 @@ class Job(Strict):
     currency: Literal["USD"] = "USD"
     window: Window = Window()
     rules: Rules = Rules()
+
+    @field_validator("version", mode="before")
+    @classmethod
+    def check_type(cls, v):
+        if type(v) is not int:
+            raise ValueError("integer version required")
+        return v
 
     @model_validator(mode="after")
     def distinct(self):
