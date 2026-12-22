@@ -1,55 +1,39 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ReconAI · Batch review</title>
-<link rel="stylesheet" href="./app.css">
-<script src="./app.js" defer></script>
-</head>
-<body>
-<header><div class="bar wrap">
-  <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#173e38"/><path d="M7 11h15l-4-4m9 16H12l4 4" fill="none" stroke="#99f1bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="m12 17 4 4 7-8" fill="none" stroke="white" stroke-width="2.5"/></svg>
-  <b>ReconAI</b><span>Migration review</span><small>● &nbsp; Synthetic data</small>
-</div></header>
-<main class="wrap">
-  <div class="heading">
-    <div><h3>Northstar Mobile &nbsp; / &nbsp; 01 Mar 2026 &nbsp; · &nbsp; UTC</h3>
-    <h1 id="title">Billing reconciliation</h1></div>
-    <div class="tools"><select aria-label="Review scenario" id="scenario">
-      <option value="telecom-incident">Telecom · Incident</option>
-      <option value="telecom-clean">Telecom · Clean control</option>
-      <option value="finance-incident">Finance · Incident</option>
-      <option value="finance-clean">Finance · Clean control</option>
-    </select>
-    <a id="download" download="report.json">↓ &nbsp; Export JSON</a></div>
-  </div>
-  <p id="notice" role="status">Loading report…</p>
-  <div id="report" hidden>
-    <section id="summary"></section>
-    <div class="grid">
-      <section>
-        <div class="head"><h2>Record differences</h2><small id="number"></small></div>
-        <div id="filters" aria-label="Filter differences"></div>
-        <div class="scroll"><table>
-          <thead><tr><th>Event ID</th><th>Finding</th><th>Field</th><th>Source</th><th>Target</th></tr></thead>
-          <tbody id="items"></tbody>
-        </table></div>
-        <p id="empty" hidden>All records match the contract.</p>
-        <div id="note"></div>
-      </section>
-      <aside>
-        <section><h2>Validation checks</h2><ul id="checks"></ul></section>
-        <section class="explain">
-          <h2>Investigation</h2>
-          <h3>Verified</h3><p id="facts"></p>
-          <h3 id="possible">Hypothesis</h3><p id="hypothesis"></p>
-          <h3>Next check</h3><p id="next"></p>
-        </section>
-      </aside>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ReconAI · Operations</title>
+    <link rel="stylesheet" href="./assets/app.css" />
+    <script defer src="./assets/app.js"></script>
+  </head>
+  <body data-preview>
+    <aside>
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+          <rect width="34" height="34" rx="9" fill="#a4f6cd" />
+          <path
+            d="M7 11h15l-4-4m9 16H12l4 4m-15-6 4 4 7-8"
+            fill="none"
+            stroke="#143b38"
+            stroke-width="2.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >ReconAI
+      </div>
+      <nav aria-label="Workspace" id="nav"></nav>
+      <div class="foot">
+        Northstar Mobile<br /><small>Sandbox · Synthetic data</small>
+      </div>
+    </aside>
+    <div class="body">
+      <header>
+        <div id="crumb">Migration operations</div>
+        <div id="environment"></div>
+      </header>
+      <p id="alert" role="alert" hidden></p>
+      <main id="view" aria-live="polite">Opening workspace…</main>
     </div>
-    <footer>Rule-based review &nbsp; · &nbsp; USD 0.00 tolerance &nbsp; · &nbsp; No changes made to source or target</footer>
-  </div>
-</main>
-</body>
+  </body>
 </html>
